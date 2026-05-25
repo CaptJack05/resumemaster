@@ -1,0 +1,132 @@
+// Dev: SQLite (zero hosting cost). Production: set DATABASE_URL to PostgreSQL (Supabase/Neon/RDS).
+// https://www.prisma.io/docs/orm/reference/prisma-schema-reference
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String   @id @default(cuid())
+  email          String   @unique
+  name           String?
+  passwordHash   String?
+  plan           String   @default("free") // free | pro
+  generationsThisMonth Int @default(0)
+  monthResetAt   DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  personalInfo    PersonalInfo?
+  workExperiences WorkExperience[]
+  skills          Skill[]
+  projects        Project[]
+  educations      Education[]
+  certifications  Certification[]
+  achievements    Achievement[]
+  resumes         Resume[]
+}
+
+model PersonalInfo {
+  id           String @id @default(cuid())
+  userId       String @unique
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone        String?
+  locationCity String?
+  locationState String?
+  linkedinUrl  String?
+  githubUrl    String?
+  portfolioUrl String?
+  rawSummary   String?
+}
+
+model WorkExperience {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobTitle       String
+  company        String
+  location       String?
+  employmentType String?
+  startDate      DateTime?
+  endDate        DateTime?
+  isCurrent      Boolean   @default(false)
+  bullets        Json      @default("[]")
+  displayOrder   Int       @default(0)
+}
+
+model Skill {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name     String
+  category String // languages | frameworks | tools | databases | cloud | other
+}
+
+model Project {
+  id            String @id @default(cuid())
+  userId        String
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  description   String?
+  techStack     Json   @default("[]")
+  githubUrl     String?
+  liveUrl       String?
+  impact        String?
+  displayOrder  Int    @default(0)
+}
+
+model Education {
+  id               String  @id @default(cuid())
+  userId           String
+  user             User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  degree           String
+  major            String?
+  institution      String
+  graduationYear   Int?
+  gpa              Float?
+  relevantCourses  Json    @default("[]")
+}
+
+model Certification {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  issuer String?
+  year   Int?
+}
+
+model Achievement {
+  id            String @id @default(cuid())
+  userId        String
+  user          User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  description   String
+  displayOrder    Int    @default(0)
+}
+
+model Resume {
+  id                 String   @id @default(cuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt          DateTime @default(now())
+  jobTitle           String?
+  companyName        String?
+  jobDescription     String?
+  templateId         String
+  accentColor        String   @default("#000000")
+  pageLengthPref     String?
+  resumeHtml         String   @default("")
+  atsScore           Int      @default(0)
+  keywordsMatched    Json     @default("[]")
+  keywordsMissing    Json     @default("[]")
+  suggestions        Json     @default("[]")
+  contentExcluded    Json?
+  sectionsIncluded   Json     @default("[]")
+  applicationStatus  String   @default("saved")
+  notes              String?
+}
